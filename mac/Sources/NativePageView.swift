@@ -299,7 +299,7 @@ struct NativePageView: View {
         case "rm": return .destructive
         case "swu", "up", "cf", "cr": return .link
         case "efichk", "efimount", "sl": return .primary
-        case "xeon", "tccg": return .primary
+        case "xeon", "r4on", "gkon", "gkbannergo", "csbannergo", "tccg": return .primary
         case "xeoff": return .secondary
         case "dl": return model.package.isEmpty ? .primary : .secondary
         case "dry": return !model.package.isEmpty && !model.previewed ? .primary : .secondary
@@ -418,7 +418,11 @@ struct NativePageView: View {
                 || (n.id == "updt" && model.major == 15 && model.eligibility == nil
                     && model.goodPackage == nil)
         }
-        if n.kind == "text" && n.text.isEmpty { return n.children.contains(where: isVisible) }
+        if n.kind == "text" {
+            if let toggle = n.children.first(where: { $0.kind == "experimentalToggle" }),
+               !model.experimentalVisible(toggle.value) { return false }
+            if n.text.isEmpty { return n.children.contains(where: isVisible) }
+        }
         return true
     }
     func render(_ n: PageNode) -> AnyView {
@@ -457,7 +461,7 @@ struct NativePageView: View {
                             if !n.text.isEmpty { copy(n.text, nested: true) }
                         }
                     } else if !n.text.isEmpty {
-                        copy(n.text, nested: true)
+                        copy(n.text.replacingOccurrences(of: "{{gkname}}", with: model.gpuKitDisplayName), nested: true)
                     }
                     if !childControls.isEmpty { controls(childControls) }
                 })

@@ -9,10 +9,10 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct Package {
-    static let version = "3.2"
-    static let name = "nullmoth-nvidia-3.2.tar.gz"
-    static let url = URL(string: "https://github.com/nullmoth/nvidia-macos-driver/releases/download/v3.2/nullmoth-nvidia-3.2.tar.gz")!
-    static let sha256 = "62c9a9ea9af8c418a1a923becde411f7962b151c742ad64253e37f46607fa26f"
+    static let version = "3.3"
+    static let name = "nullmoth-nvidia-3.3.tar.gz"
+    static let url = URL(string: "https://github.com/nullmoth/nvidia-macos-driver/releases/download/v3.3/nullmoth-nvidia-3.3.tar.gz")!
+    static let sha256 = "f974ad6260532405b7e941e1f291ff84fe2d55914edfddaf60c825b6a3221bca"
 }
 // The AMD/Intel GPU and NPU driver (test): its own product and package, pinned like the NVIDIA driver's. An empty pin
 // means no build of it is published yet.
@@ -470,6 +470,16 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
                 "vmdOrRaid": true, "metal": ["NVIDIA GeForce RTX 3080"],
                 "gpus": [["name": "NVIDIA GeForce RTX 3080", "supported": true], ["name": "Intel Xe", "xe": true]],
                 "packages": [], "installedDriverVersion": Package.version, "version": Package.version])
+            if CommandLine.arguments.contains("--ui-gpu-fixture") {
+                native.machine["gpus"] = [
+                    ["name": "NVIDIA GeForce GTX 1080", "vendor": "10DE", "gpukit": "legacyrm"],
+                    ["name": "AMD Radeon RX 9070", "vendor": "1002", "rdna4": true],
+                    ["name": "AMD Radeon RX 6700", "vendor": "1002", "device": "73DF"],
+                ]
+            }
+            if CommandLine.arguments.contains("--ui-security-fixture") {
+                native.machine["codesign"] = ["ready": true, "listed": 24]
+            }
             native.receive("usb", [
                 "controllers": [["key": "XHC0", "controller": "XHC0", "vendor": "8086", "device": "7A60",
                     "ports": [["name": "HS01", "usb3": false, "devices": [
@@ -594,6 +604,15 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
             send("early", ["on": UpdateChannel.isOn])
         // Intel Xe graphics through WhateverXe (setup --xe): setup downloads WhateverXe and its author's parts itself
         case "xe": run(mode: "verbose", pkg: "", efi: b["efi"] as? String ?? "auto", extra: ["--xe", (b["on"] as? Bool ?? false) ? "on" : "off"])
+        // AMD RDNA 4 (RX 9070 family) through AMDRadeonRDNA4 (setup --rdna4): setup downloads its author's release itself
+        case "rdna4": run(mode: "verbose", pkg: "", efi: b["efi"] as? String ?? "auto", extra: ["--rdna4", (b["on"] as? Bool ?? false) ? "on" : "off"])
+        // macOS's code-signing checks back on, or off again (setup --code-signing on|off); setup checks the proof itself
+        case "codesign": run(mode: "verbose", pkg: "", efi: b["efi"] as? String ?? "auto", extra: ["--code-signing", (b["on"] as? Bool ?? false) ? "on" : "off"])
+        // older cards Apple dropped: AMD GCN 1-3, NVIDIA Kepler, Maxwell/Pascal, Intel HD 4000-Iris Pro 6200 (setup --gpukit kit:on|off)
+        case "gpukit":
+            guard let kit = b["kit"] as? String, ["amdgcn", "kepler", "legacyrm", "inteligpu"].contains(kit) else {
+                send("run", ["state": "end", "mode": "verbose", "ok": false, "why": "That driver kit is not known; nothing was changed."]); break }
+            run(mode: "verbose", pkg: "", efi: b["efi"] as? String ?? "auto", extra: ["--gpukit", kit + ":" + ((b["on"] as? Bool ?? false) ? "on" : "off")])
         // hybrid laptops: the Intel panel driver (NMIntelFB) and the nmhybrid boot argument (setup --hybrid off|copy|import).
         // The checked driver package rides along so setup can take the kext from it (it verifies the SHA-256 again).
         // the user's own OpenCore config.plist, for a Mac whose startup partition cannot be confirmed (setup --config)
@@ -673,12 +692,27 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
         let words = Set(listing.split(whereSeparator: { $0.isWhitespace }).map(String.init))
         return expected.intersection(words).count
     }
-    // the Intel GPUs WhateverXe 0.8.0 selects a backend for (its docs/device-selection.md); setup checks the same list
+    // the Intel GPUs WhateverXe 0.8.7 selects a backend for (its docs/device-selection.md); setup checks the same list
     static let xeIds: Set<String> = ["9A40", "9A49", "9A59", "9A60", "9A68", "9A70", "9A78", "9AC0", "9AC9", "9AD9", "9AF8", "46D0", "46D1", "46D2",
         "46D3", "46D4", "4626", "4628", "462A", "46A0", "46A1", "46A2", "46A3", "46A6", "46A8", "46AA", "46B0", "46B1",
         "46B2", "46B3", "46C0", "46C1", "46C2", "46C3", "A720", "A7A0", "A7A8", "A7AA", "A7AB", "A721", "A7A1", "A7A9",
         "A7AC", "A7AD", "4680", "4682", "4688", "468A", "468B", "4690", "4692", "4693", "A780", "A781", "A782", "A783",
         "A788", "A789", "A78A", "A78B"]
+    /// The older-card kit (setup --gpukit; driver repo package/<kit>) for a GPU, or "": the same ranges as each kit's installer.
+    static func gpuKit(vendor: String, device: String) -> String {
+        guard let d = Int(device, radix: 16) else { return "" }
+        func r(_ lo: Int, _ hi: Int) -> Bool { d >= lo && d <= hi }
+        switch vendor {
+        case "1002": return r(0x6780, 0x67BF) || r(0x6800, 0x683F) || r(0x6600, 0x666F) || r(0x6920, 0x693F) || r(0x7300, 0x730F) ? "amdgcn" : ""
+        case "10DE": return r(0x0FC0, 0x103F) || r(0x1180, 0x11FF) || r(0x1280, 0x12FF) ? "kepler" : r(0x1340, 0x1D7F) ? "legacyrm" : ""
+        case "8086": return intelLegacyIds.contains(device) ? "inteligpu" : ""
+        default: return ""
+        }
+    }
+    /// The ids Apple's macOS 12 HD 4000, HD 5000 (Haswell) and Broadwell accelerators match (package/inteligpu installs those).
+    static let intelLegacyIds: Set<String> = ["0152", "0156", "0162", "0166", "0412", "0A26", "0A2E", "0D22", "0D26", "0BD1", "0BD2",
+        "0BD3", "1602", "1606", "160A", "160B", "160D", "160E", "1612", "1616", "161A", "161B", "161D", "161E", "1622", "1626", "162A",
+        "162B", "162D", "162E", "1632", "1636", "163A", "163B", "163D", "163E"]
     static func scanMac(_ table: [String: Any]) -> [String: Any] {
         let ids = table["ids"] as? [String: String] ?? [:], tested = table["tested"] as? [String] ?? []
         let gpus: [[String: Any]] = pciDisplays().map { g in
@@ -687,6 +721,8 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
             r["name"] = nv ? (ids[dev] ?? "NVIDIA \(dev)") : ((g["model"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "\(g["vendor"]!):\(dev)")
             r["supported"] = nv && ids[dev] != nil; r["tested"] = nv && tested.contains(dev)
             r["xe"] = g["vendor"] as? String == "8086" && App.xeIds.contains(dev.uppercased())
+            r["rdna4"] = g["vendor"] as? String == "1002" && ["7550", "7551", "7590"].contains(dev.uppercased())   // 7590: RX 9060, experimental
+            r["gpukit"] = App.gpuKit(vendor: g["vendor"] as? String ?? "", device: dev.uppercased())   // the older-card kit for it (setup --gpukit)
             return r
         }
         let os = ProcessInfo.processInfo.operatingSystemVersion
@@ -694,12 +730,37 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
             .split(separator: "\t").dropFirst().first.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
         let shown = sh("/usr/bin/kmutil", ["showloaded", "--list-only"])
         let kexts = loadedDriverComponentCount(shown)
+        // WhateverXe's state for the page's first-start banner: the loaded version, and whether its graphics package (the second
+        // step, which gives Metal) is installed; pkgutil only runs when WhateverXe is loaded
+        let xeLoaded: String = shown.split(separator: "\n").lazy.compactMap { l -> String? in
+            guard let a = l.range(of: "org.b00t0x.WhateverXe ("), let b = l[a.upperBound...].firstIndex(of: ")") else { return nil }
+            return String(l[a.upperBound..<b]) }.first ?? ""
+        let xePkg = !xeLoaded.isEmpty && sh("/usr/sbin/pkgutil", ["--pkgs"]).split(separator: "\n").contains { $0.hasPrefix("org.b00t0x.WhateverXe.") }
         // itlwm (not AirportItlwm) joins Wi-Fi through its HeliPort app, never the menu bar: 322 of 1,559 Macs that
         // reached the desktop (10-23 to 10-27) loaded it and reported "no Wi-Fi interface".
         let itlwmNeedsHeliPort = shown.contains("com.zxystd.itlwm ") && !shown.contains("com.zxystd.AirportItlwm")
             && !FileManager.default.fileExists(atPath: "/Applications/HeliPort.app")
         let fm = FileManager.default
         let files = fm.fileExists(atPath: "/Library/GPUBundles/NVMTLDriver.bundle") && fm.fileExists(atPath: "/Library/Extensions/NVRM.kext")
+        // the older-card kits already turned on (setup --gpukit writes gpukit-<kit>-efi once its kit is in and its EFI set)
+        let gpukitsOn = ["amdgcn", "kepler", "legacyrm", "inteligpu"].filter { fm.fileExists(atPath: "/Library/NullMoth/gpukit-\($0)-efi") || fm.fileExists(atPath: "/Library/NullMoth/gpukit-\($0)-efi.pending") }
+        // Code signing (setup --code-signing): NMTrust reports through sysctl whether it is in place in the running kernel,
+        // has the installer's file list and has let the driver's files through. "ready" = that proof is there while the
+        // boot arguments that switch macOS's code-signing checks off are still set, and nothing else on this Mac needs
+        // them off (the same conditions setup checks again as root). "on" = the user switched it on and it is running.
+        let nmt = ["routed", "hashes", "allowed"].map { Int(sh("/usr/sbin/sysctl", ["-n", "debug.nmtrust_\($0)"]).trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0 }
+        let bootArgs = " " + sh("/usr/sbin/sysctl", ["-n", "kern.bootargs"]).trimmingCharacters(in: .whitespacesAndNewlines) + " "
+        let amfiOff = bootArgs.contains(" amfi_get_out_of_my_way=0x1 ") || bootArgs.contains(" amfi=0x80 ")
+        // another macOS on this Mac with the driver starts from the same OpenCore (setup refuses beside it too)
+        // /Volumes always holds a link to the running system (its volume's name -> /): that one is this macOS
+        let otherMacOS = ((try? fm.contentsOfDirectory(atPath: "/Volumes")) ?? []).contains {
+            (try? fm.destinationOfSymbolicLink(atPath: "/Volumes/\($0)")) == nil && fm.fileExists(atPath: "/Volumes/\($0)/Library/Extensions/NVRM.kext") }
+        let otherGpu = !gpukitsOn.isEmpty || fm.fileExists(atPath: "/Library/NullMoth/xe-state") || fm.fileExists(atPath: "/Library/NullMoth/rdna4-state")
+            || fm.fileExists(atPath: "/Library/Extensions/NMXGPU.kext") || otherMacOS
+        let csRecord = fm.fileExists(atPath: "/Library/NullMoth/codesign")
+        let codesign: [String: Any] = ["ready": os.majorVersion == 26 && files && nmt[0] == 2 && nmt[1] >= 1 && nmt[2] >= 1 && amfiOff && !otherGpu && !csRecord,
+                                       "on": csRecord && !amfiOff && nmt[0] == 2, "pending": csRecord && amfiOff,
+                                       "broken": csRecord && !amfiOff && nmt[0] != 2, "listed": nmt[1]]
         var arch = "x86_64"
         #if arch(arm64)
         arch = "arm64"
@@ -718,7 +779,7 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
             return String(format: "10DE:%04X", d & 0xffff)
         }
         return ["macos": "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)", "major": os.majorVersion, "minor": os.minorVersion, "arch": arch,
-                "gpus": gpus, "opencore": oc, "kexts": kexts, "files": files, "metal": metal.names, "metalSource": metal.source,
+                "gpus": gpus, "opencore": oc, "kexts": kexts, "xeLoaded": xeLoaded, "xePkg": xePkg, "gpukitsOn": gpukitsOn, "codesign": codesign, "files": files, "metal": metal.names, "metalSource": metal.source,
                 "packages": findPackages(), "version": Package.version, "installedDriverVersion": recordedDriverVersion(), "vmdOrRaid": App.hasVmdOrRaid(), "experimentalOn": Experimental.on(record: (try? String(contentsOfFile: "/Library/NullMoth/experimental", encoding: .utf8)) ?? ""), "autologinByApp": FileManager.default.fileExists(atPath: "/private/var/db/.nullmoth-autologin"), "driverOsMajor": recordedDriverOsMajor().map { $0 as Any } ?? NSNull(), "safemode": safe,
                 "record": fm.fileExists(atPath: "/Library/NullMoth/state"), "crashes": driverCrashes().map(\.lastPathComponent),
                 "translated": sysctl("sysctl.proc_translated") == "1", "gpuHiding": hiding, "hiddenNvidia": hiddenNvidia,
@@ -792,7 +853,13 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
                 text = "\(name) may now use the microphone and camera" + (failed.isEmpty ? " and record the screen." : " (not: \(failed.joined(separator: ", "))).")
                     + " Quit and reopen \(name) if it is running."
             } else {
-                text = "Could not allow \(name): \(j["why"] as? String ?? (r.timedOut ? "the helper did not answer" : "macOS refused the change"))."
+                // With code signing on, macOS stops this helper (it claims a permission only Apple's programs may have) and
+                // asks for the microphone, camera and screen recording itself, as on any Mac: nothing needs granting here.
+                let args = " " + sh("/usr/sbin/sysctl", ["-n", "kern.bootargs"]).trimmingCharacters(in: .whitespacesAndNewlines) + " "
+                let amfiOn = !args.contains(" amfi_get_out_of_my_way=0x1 ") && !args.contains(" amfi=0x80 ")
+                text = (j["why"] == nil && !r.timedOut && amfiOn)
+                    ? "Not needed on this Mac: code signing is on, so macOS asks for the microphone, camera and screen recording itself when \(name) wants them."
+                    : "Could not allow \(name): \(j["why"] as? String ?? (r.timedOut ? "the helper did not answer" : "macOS refused the change"))."
             }
             DispatchQueue.main.async { self.send("tccStatus", ["text": text, "ok": j["ok"] as? Bool ?? false]) }
         }
@@ -1162,6 +1229,9 @@ final class App: NSObject, NSApplicationDelegate, URLSessionDownloadDelegate {
         guard automaticAppUpdates.beginUpdate(version: latestApp?.version) else { return }
         let fail: (String) -> Void = { self.appUpdateFailed($0) }
         guard let l = latestApp else { return fail("check for updates first") }
+        // An older 1401 is signed too: a release page that names one as the latest must not become an install. The page
+        // hides the button for it; this is the check that does not depend on the page.
+        guard App.newer(l.version, than: appVersion) else { return fail("1401 \(l.version) is not newer than this one (\(appVersion))") }
         let me = Bundle.main.bundleURL, parent = me.deletingLastPathComponent()
         guard me.pathExtension == "app", FileManager.default.isWritableFile(atPath: parent.path) else {
             return fail("1401 cannot replace itself in \(parent.path); move it to Applications, or download the new version from the site") }

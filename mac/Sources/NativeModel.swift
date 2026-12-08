@@ -87,8 +87,91 @@ final class NativeModel: ObservableObject {
     var xeCardVisible: Bool {
         machine["arch"] as? String == "x86_64" && machine["translated"] as? Bool != true
             && gpus.contains { $0["xe"] as? Bool == true }
-            && ((major == 15 && minor >= 8) || (major == 26 && minor >= 7))
+            && ((major == 15 && minor == 8) || (major == 26 && minor >= 7))
     }
+    private static let gpuKits: [String: (name: String, versions: Set<Int>)] = [
+        "amdgcn": ("AMD GCN 1-3", [15, 26]),
+        "kepler": ("NVIDIA Kepler", [26]),
+        "legacyrm": ("NVIDIA Maxwell / Pascal", [26]),
+        "inteligpu": ("Intel HD 4000 - Iris Pro 6200", [26]),
+    ]
+
+    private var gpuKit: (id: String, gpu: String, name: String)? {
+        guard let gpu = gpus.first(where: { !($0["gpukit"] as? String ?? "").isEmpty }),
+              let id = gpu["gpukit"] as? String, let kit = Self.gpuKits[id],
+              kit.versions.contains(major) else { return nil }
+        return (id, gpu["name"] as? String ?? "", kit.name)
+    }
+
+    var gpuKitDisplayName: String {
+        guard let kit = gpuKit else { return "" }
+        return "\(kit.gpu) (\(kit.name))"
+    }
+
+    private var codeSigning: [String: Any] { machine["codesign"] as? [String: Any] ?? [:] }
+
+    func experimentalVisible(_ id: String) -> Bool {
+        guard let ids = Downstream.experimentalGPUIds[id] else { return true }
+        return gpus.contains {
+            guard let vendor = $0["vendor"] as? String, let device = $0["device"] as? String else { return false }
+            return ids.contains("\(vendor.uppercased())-\(device.uppercased())")
+        }
+    }
+
+    private var xeSetupMessage: String {
+        guard xeCardVisible,
+              !gpus.contains(where: { ["10DE", "1002"].contains($0["vendor"] as? String ?? "") }),
+              !metal.contains(where: { $0.range(of: "Intel|Iris|UHD", options: [.regularExpression, .caseInsensitive]) != nil })
+        else { return "" }
+
+        let version = machine["xeLoaded"] as? String ?? ""
+        if version.isEmpty {
+            return L10n.ui(
+                "请在「实验 → 测试驱动」中开启 Intel Xe 图形（WhateverXe），然后重启。",
+                "Turn on Intel Xe graphics (WhateverXe) in Experimental → Test Drivers, then restart.")
+        }
+        if version != "0.8.7" {
+            return L10n.ui(
+                "当前已加载 WhateverXe \(version)。Metal 需要 0.8.7 和对应的图形包。请在「实验 → 测试驱动」中点击 Intel Xe 图形的开启按钮，更新后重启，再点击一次以安装图形包。",
+                "WhateverXe \(version) is loaded. Metal needs 0.8.7 and its graphics package. Turn on Intel Xe graphics in Experimental → Test Drivers to update WhateverXe. Restart, then press the button again to install the graphics package.")
+        }
+        if machine["xePkg"] as? Bool != true {
+            return L10n.ui(
+                "WhateverXe 已加载。请在「实验 → 测试驱动」中开启 Intel Xe 图形，安装提供 Metal 支持的图形包，然后重启。",
+                "WhateverXe is loaded. Turn on Intel Xe graphics in Experimental → Test Drivers to install the graphics package that provides Metal, then restart.")
+        }
+        return ""
+    }
+
+    private var gpuKitSetupMessage: String {
+        guard let kit = gpuKit else { return "" }
+        return L10n.ui(
+            "\(kit.gpu) 需要 NullMoth 的 \(kit.name) 驱动。1401 会从 Apple 下载必要文件并逐一校验，安装完成后请重启。这些驱动由 Apple 的驱动构建，已校验与当前 macOS 的兼容性，尚未在这款显卡上实测。\n如果重启后无法进入桌面，请在启动时按住 Shift 进入安全模式，打开 1401，在「实验 → 测试驱动」中移除旧款显卡驱动。",
+            "\(kit.gpu) needs NullMoth's \(kit.name) drivers. 1401 downloads the required files from Apple and verifies them individually. Restart after installation. The drivers are built from Apple's and checked against this macOS. Testing on this card is still pending.\nIf the Mac cannot reach the desktop after restart, hold Shift during startup to enter Safe Mode, open 1401, and remove the older graphics card drivers in Experimental → Test Drivers.")
+    }
+
+    private var codeSigningSetupMessage: String {
+        let listed = codeSigning["listed"] as? Int ?? 0
+        return L10n.ui(
+            "本机此前为 NVIDIA 驱动关闭了 macOS 的代码签名检查。NullMoth 的 NMTrust 现已正常工作，本次启动已核验 \(listed) 个驱动文件。开启后，macOS 会恢复代码签名检查，NMTrust 仍允许加载驱动自身的文件。\n开启时会从启动参数移除 amfi_get_out_of_my_way、amfi=0x80 和 ipc_control_port_options，随后请重启。如有需要，可以在这里关闭。",
+            "Code-signing checks were switched off for the NVIDIA driver. NullMoth's NMTrust is working on this Mac and checked \(listed) driver files this startup. Switching checks back on lets macOS verify code signatures while NMTrust allows the driver's own files to load.\n1401 removes amfi_get_out_of_my_way, amfi=0x80, and ipc_control_port_options from the boot arguments. Restart after switching on. You can switch back here.")
+    }
+
+    private var codeSigningStatusMessage: String {
+        if codeSigning["broken"] as? Bool == true {
+            return L10n.ui(
+                "代码签名检查已开启。本次启动时 NMTrust 未运行，macOS 拒绝加载 NVIDIA 驱动文件。请关闭检查并重启以恢复驱动。",
+                "Code signing is on. NMTrust did not run on this startup, so macOS refuses the NVIDIA driver's files. Switch off and restart to restore the driver.")
+        }
+        if codeSigning["pending"] as? Bool == true {
+            return L10n.ui("代码签名检查将在下次启动时开启。请重启以完成设置。",
+                          "Code signing switches on at the next start. Restart to finish.")
+        }
+        return L10n.ui(
+            "本机已恢复 macOS 默认的代码签名检查，NMTrust 允许加载 NVIDIA 驱动自身的文件。仅在本机其他功能确实需要时关闭检查。",
+            "macOS checks code signatures with Apple's default settings. NMTrust lets the NVIDIA driver's own files load. Switch off only if something else on this Mac needs the checks off.")
+    }
+
     var parkedDriver: Bool { machine["safemode"] as? Bool == true && machine["record"] as? Bool == true }
     var goodPackage: [String: Any]? { (machine["packages"] as? [[String: Any]] ?? []).first { $0["ok"] as? String == "yes" } }
     var eligibility: String? {
@@ -589,6 +672,18 @@ final class NativeModel: ObservableObject {
         if id == "gmr" { return gameModeText }
         if id == "bostr" { return gpuBoostText }
         if id == "ryzstat" { return ryzenPowerText }
+        switch id {
+        case "xebannertext": return xeSetupMessage
+        case "gkbannertext": return gpuKitSetupMessage
+        case "csbannertext": return codeSigningSetupMessage
+        case "csontext": return codeSigningStatusMessage
+        case "gknote":
+            guard gpuKit?.id == "legacyrm" else { return "" }
+            return L10n.ui(
+                "此套件提供显卡的内核驱动。Metal 支持还需要 NullMoth 后续发行版中的旧版 Vulkan 驱动。",
+                "This kit provides the kernel driver. Metal support also needs the legacy Vulkan driver from a later NullMoth release.")
+        default: break
+        }
         return texts[id] ?? ""
     }
     private func tccStatusText(_ value: String) -> String {
@@ -643,6 +738,14 @@ final class NativeModel: ObservableObject {
         case "earlyoff": return early
         case "swu": return tahoeReady
         case "xecard": return xeCardVisible
+        case "xebanner": return !xeSetupMessage.isEmpty
+        case "rdna4card": return gpus.contains { $0["rdna4"] as? Bool == true }
+        case "gpukitcard": return gpuKit != nil
+        case "gkbanner":
+            guard let kit = gpuKit, kit.id != "legacyrm" else { return false }
+            return !(machine["gpukitsOn"] as? [String] ?? []).contains(kit.id)
+        case "csbanner": return codeSigning["ready"] as? Bool == true
+        case "cson": return ["on", "pending", "broken"].contains { codeSigning[$0] as? Bool == true }
         // armButtons() and armEvent() in app.js decide the ARM card's controls the same way.
         case "armreq": return armRequest != nil
         case "armon": return !armOn
@@ -663,6 +766,7 @@ final class NativeModel: ObservableObject {
     func disabled(_ id: String) -> Bool {
         if busy && ["dry","go","rm","dl","updchk","upddrv","upd","updc","hdon","hdoff","xeon","xeoff","tccg"].contains(id) { return true }
         if downloading && ["dl","updchk","upddrv"].contains(id) { return true }
+        if working && ["r4on", "r4off", "gkon", "gkoff", "gkbannergo", "csbannergo", "csoff"].contains(id) { return true }
         switch id { case "dry":return package.isEmpty;case "go":return !canInstall;case "rs":return !installed;case "upd":return goodPackage == nil || major != 15 || eligibility != nil || machine["nativeMacPro"] as? Bool == true;case "updapp":return appUpdating;case "tccg":return tccGranting;case "uw":return watching;case "efichk":return checkingEFI;case "efimount":return mountingEFI;case "gpumap":return mappingGPU;case "sl","fl":return collecting;case "armon":return armStarting;case "armtr":return !(armOn && armOk) || armRunning;case "armcancel":return armCancelling;case "armoff","armchk","armclt":return armRunning;case "armbrewgo":return !armOn || armRunning;case "armbrewpick","armbrewprim":return armRunning;case "gmon","gmoff":return gameModeBusy;case "hybcopy","hybimport","hyboff","expapply","boston","bostoff","bostrm","ryzon","ryzstat","ryzoff","autologinoff":return busy || downloading;case "cfgpick":return configPickerBusy;default:return false }
     }
     func buttonTitle(_ id: String, _ fallback: String) -> String {
@@ -707,6 +811,16 @@ final class NativeModel: ObservableObject {
         case "hdon","hdoff":perform("hidpi",["on":id=="hdon"])
         case "gpuon","gpuoff":perform("gputest",["on":id=="gpuon"])
         case "xeon","xeoff":perform("xe",["on":id=="xeon"])
+        case "r4on", "r4off":
+            guard visible("rdna4card"), !disabled(id) else { return }
+            perform("rdna4", ["on": id == "r4on"])
+        case "gkon", "gkoff", "gkbannergo":
+            guard let kit = gpuKit, !disabled(id), id != "gkbannergo" || visible("gkbanner") else { return }
+            perform("gpukit", ["kit": kit.id, "on": id != "gkoff"])
+        case "csbannergo", "csoff":
+            let turningOn = id == "csbannergo"
+            guard visible(turningOn ? "csbanner" : "cson"), !disabled(id) else { return }
+            perform("codesign", ["on": turningOn])
         case "cfgpick", "pickconfig":
             configPickerBusy = true
             perform("pickconfig") // NSOpenPanel is modal; this returns after select or cancel.

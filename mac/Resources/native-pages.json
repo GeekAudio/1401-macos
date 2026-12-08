@@ -30,13 +30,128 @@
       },
       {
         "kind": "card",
-        "id": "steps",
+        "id": "xebanner",
         "text": "",
         "children": [
           {
             "kind": "subtitle",
             "id": "",
             "text": "t003",
+            "children": []
+          },
+          {
+            "kind": "status",
+            "id": "xebannertext",
+            "text": "",
+            "children": []
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "csbanner",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t004",
+            "children": []
+          },
+          {
+            "kind": "status",
+            "id": "csbannertext",
+            "text": "",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "",
+            "children": [
+              {
+                "kind": "button",
+                "id": "csbannergo",
+                "text": "t005",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "cson",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t006",
+            "children": []
+          },
+          {
+            "kind": "status",
+            "id": "csontext",
+            "text": "",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "",
+            "children": [
+              {
+                "kind": "button",
+                "id": "csoff",
+                "text": "t007",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "gkbanner",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t008",
+            "children": []
+          },
+          {
+            "kind": "status",
+            "id": "gkbannertext",
+            "text": "",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "",
+            "children": [
+              {
+                "kind": "button",
+                "id": "gkbannergo",
+                "text": "t009",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "steps",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t010",
             "children": []
           },
           {
@@ -47,7 +162,7 @@
               {
                 "kind": "step",
                 "id": "s1",
-                "text": "t004",
+                "text": "t011",
                 "children": [
                   {
                     "kind": "status",
@@ -58,7 +173,7 @@
                   {
                     "kind": "button",
                     "id": "dl",
-                    "text": "t005",
+                    "text": "t012",
                     "children": []
                   },
                   {
@@ -72,12 +187,12 @@
               {
                 "kind": "step",
                 "id": "s2",
-                "text": "t006",
+                "text": "t013",
                 "children": [
                   {
                     "kind": "button",
                     "id": "dry",
-                    "text": "t007",
+                    "text": "t014",
                     "children": []
                   }
                 ]
@@ -85,12 +200,12 @@
               {
                 "kind": "step",
                 "id": "s3",
-                "text": "t008",
+                "text": "t015",
                 "children": [
                   {
                     "kind": "button",
                     "id": "go",
-                    "text": "t009",
+                    "text": "t016",
                     "children": []
                   }
                 ]
@@ -98,12 +213,12 @@
               {
                 "kind": "step",
                 "id": "s4",
-                "text": "t010",
+                "text": "t017",
                 "children": [
                   {
                     "kind": "button",
                     "id": "rs",
-                    "text": "t011",
+                    "text": "t018",
                     "children": []
                   }
                 ]
@@ -113,7 +228,7 @@
           {
             "kind": "efiPicker",
             "id": "efirow",
-            "text": "t012",
+            "text": "t019",
             "children": [
               {
                 "kind": "picker",
@@ -124,7 +239,7 @@
               {
                 "kind": "button",
                 "id": "cfgpick",
-                "text": "t013",
+                "text": "t020",
                 "children": []
               }
             ]
@@ -139,13 +254,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t014",
+            "text": "t021",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t015",
+            "text": "t022",
             "children": []
           }
         ]
@@ -158,13 +273,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t016",
+            "text": "t023",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t017",
+            "text": "t024",
             "children": []
           },
           {
@@ -175,19 +290,19 @@
               {
                 "kind": "button",
                 "id": "updchk",
-                "text": "t018",
+                "text": "t025",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "upddrv",
-                "text": "t019",
+                "text": "t026",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "updapp",
-                "text": "t020",
+                "text": "t027",
                 "children": []
               },
               {
@@ -201,7 +316,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t021",
+            "text": "t028",
             "children": []
           },
           {
@@ -212,13 +327,13 @@
               {
                 "kind": "button",
                 "id": "earlyon",
-                "text": "t022",
+                "text": "t029",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "earlyoff",
-                "text": "t023",
+                "text": "t030",
                 "children": []
               },
               {
@@ -239,13 +354,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t024",
+            "text": "t031",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t025",
+            "text": "t032",
             "children": []
           },
           {
@@ -256,19 +371,19 @@
               {
                 "kind": "button",
                 "id": "upd",
-                "text": "t026",
+                "text": "t033",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "swu",
-                "text": "t027",
+                "text": "t034",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "updc",
-                "text": "t028",
+                "text": "t035",
                 "children": []
               },
               {
@@ -289,13 +404,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t029",
+            "text": "t036",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t030",
+            "text": "t037",
             "children": []
           },
           {
@@ -306,7 +421,7 @@
               {
                 "kind": "button",
                 "id": "rm",
-                "text": "t031",
+                "text": "t038",
                 "children": []
               }
             ]
@@ -333,13 +448,13 @@
               {
                 "kind": "title",
                 "id": "",
-                "text": "t032",
+                "text": "t039",
                 "children": []
               },
               {
                 "kind": "text",
                 "id": "",
-                "text": "t033",
+                "text": "t040",
                 "children": []
               }
             ]
@@ -347,7 +462,7 @@
           {
             "kind": "button",
             "id": "efichk",
-            "text": "t034",
+            "text": "t041",
             "children": []
           }
         ]
@@ -374,84 +489,8 @@
       {
         "kind": "title",
         "id": "",
-        "text": "t035",
+        "text": "t042",
         "children": []
-      },
-      {
-        "kind": "card",
-        "id": "",
-        "text": "",
-        "children": [
-          {
-            "kind": "subtitle",
-            "id": "",
-            "text": "t036",
-            "children": []
-          },
-          {
-            "kind": "text",
-            "id": "",
-            "text": "t037",
-            "children": []
-          },
-          {
-            "kind": "text",
-            "id": "",
-            "text": "",
-            "children": [
-              {
-                "kind": "button",
-                "id": "efimount",
-                "text": "t038",
-                "children": []
-              },
-              {
-                "kind": "status",
-                "id": "efimountr",
-                "text": "",
-                "children": []
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "kind": "card",
-        "id": "",
-        "text": "",
-        "children": [
-          {
-            "kind": "subtitle",
-            "id": "",
-            "text": "t039",
-            "children": []
-          },
-          {
-            "kind": "text",
-            "id": "",
-            "text": "t040",
-            "children": []
-          },
-          {
-            "kind": "text",
-            "id": "",
-            "text": "",
-            "children": [
-              {
-                "kind": "button",
-                "id": "vbon",
-                "text": "t041",
-                "children": []
-              },
-              {
-                "kind": "button",
-                "id": "vboff",
-                "text": "t042",
-                "children": []
-              }
-            ]
-          }
-        ]
       },
       {
         "kind": "card",
@@ -477,14 +516,14 @@
             "children": [
               {
                 "kind": "button",
-                "id": "blon",
+                "id": "efimount",
                 "text": "t045",
                 "children": []
               },
               {
-                "kind": "button",
-                "id": "bloff",
-                "text": "t046",
+                "kind": "status",
+                "id": "efimountr",
+                "text": "",
                 "children": []
               }
             ]
@@ -499,13 +538,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t047",
+            "text": "t046",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t048",
+            "text": "t047",
             "children": []
           },
           {
@@ -515,14 +554,14 @@
             "children": [
               {
                 "kind": "button",
-                "id": "hdon",
-                "text": "t049",
+                "id": "vbon",
+                "text": "t048",
                 "children": []
               },
               {
                 "kind": "button",
-                "id": "hdoff",
-                "text": "t050",
+                "id": "vboff",
+                "text": "t049",
                 "children": []
               }
             ]
@@ -531,19 +570,19 @@
       },
       {
         "kind": "card",
-        "id": "autologin",
+        "id": "",
         "text": "",
         "children": [
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t051",
+            "text": "t050",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t052",
+            "text": "t051",
             "children": []
           },
           {
@@ -553,7 +592,13 @@
             "children": [
               {
                 "kind": "button",
-                "id": "autologinoff",
+                "id": "blon",
+                "text": "t052",
+                "children": []
+              },
+              {
+                "kind": "button",
+                "id": "bloff",
                 "text": "t053",
                 "children": []
               }
@@ -581,7 +626,77 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t056",
+            "text": "",
+            "children": [
+              {
+                "kind": "button",
+                "id": "hdon",
+                "text": "t056",
+                "children": []
+              },
+              {
+                "kind": "button",
+                "id": "hdoff",
+                "text": "t057",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "autologin",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t058",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t059",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "",
+            "children": [
+              {
+                "kind": "button",
+                "id": "autologinoff",
+                "text": "t060",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t061",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t062",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t063",
             "children": []
           },
           {
@@ -592,19 +707,19 @@
               {
                 "kind": "button",
                 "id": "hybcopy",
-                "text": "t057",
+                "text": "t064",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "hybimport",
-                "text": "t058",
+                "text": "t065",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "hyboff",
-                "text": "t059",
+                "text": "t066",
                 "children": []
               },
               {
@@ -625,25 +740,25 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t060",
+            "text": "t067",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t061",
+            "text": "t068",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t062",
+            "text": "t069",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t063",
+            "text": "t070",
             "children": []
           }
         ]
@@ -656,7 +771,7 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t064",
+            "text": "t071",
             "children": []
           },
           {
@@ -667,13 +782,13 @@
               {
                 "kind": "button",
                 "id": "expall",
-                "text": "t065",
+                "text": "t072",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "expnone",
-                "text": "t066",
+                "text": "t073",
                 "children": []
               }
             ]
@@ -681,13 +796,13 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t067",
+            "text": "t074",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t068",
+            "text": "t075",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -701,7 +816,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t069",
+            "text": "t076",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -715,7 +830,77 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t070",
+            "text": "t077",
+            "children": [
+              {
+                "kind": "experimentalToggle",
+                "id": "exp-navi2x",
+                "text": "",
+                "value": "navi2x",
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t078",
+            "children": [
+              {
+                "kind": "experimentalToggle",
+                "id": "exp-rdna2i",
+                "text": "",
+                "value": "rdna2i",
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t079",
+            "children": [
+              {
+                "kind": "experimentalToggle",
+                "id": "exp-vegaapu",
+                "text": "",
+                "value": "vegaapu",
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t080",
+            "children": [
+              {
+                "kind": "experimentalToggle",
+                "id": "exp-rdna3",
+                "text": "",
+                "value": "rdna3",
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t081",
+            "children": [
+              {
+                "kind": "experimentalToggle",
+                "id": "exp-rkl",
+                "text": "",
+                "value": "rkl",
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t082",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -729,7 +914,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t071",
+            "text": "t083",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -743,7 +928,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t072",
+            "text": "t084",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -757,7 +942,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t073",
+            "text": "t085",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -771,7 +956,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t074",
+            "text": "t086",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -785,7 +970,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t075",
+            "text": "t087",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -799,7 +984,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t076",
+            "text": "t088",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -813,7 +998,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t077",
+            "text": "t089",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -827,7 +1012,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t078",
+            "text": "t090",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -841,7 +1026,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t079",
+            "text": "t091",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -855,7 +1040,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t080",
+            "text": "t092",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -869,7 +1054,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t081",
+            "text": "t093",
             "children": [
               {
                 "kind": "experimentalToggle",
@@ -888,7 +1073,7 @@
               {
                 "kind": "button",
                 "id": "expapply",
-                "text": "t082",
+                "text": "t094",
                 "children": []
               },
               {
@@ -909,13 +1094,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t083",
+            "text": "t095",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t084",
+            "text": "t096",
             "children": []
           },
           {
@@ -926,25 +1111,25 @@
               {
                 "kind": "button",
                 "id": "boston",
-                "text": "t085",
+                "text": "t097",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "bostoff",
-                "text": "t086",
+                "text": "t098",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "bostrm",
-                "text": "t087",
+                "text": "t099",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "bostat",
-                "text": "t088",
+                "text": "t100",
                 "children": []
               },
               {
@@ -965,25 +1150,25 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t089",
+            "text": "t101",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t090",
+            "text": "t102",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t091",
+            "text": "t103",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t092",
+            "text": "t104",
             "children": [
               {
                 "kind": "numberInput",
@@ -1023,19 +1208,19 @@
               {
                 "kind": "button",
                 "id": "ryzon",
-                "text": "t093",
+                "text": "t105",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "ryzoff",
-                "text": "t094",
+                "text": "t106",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "ryzstat",
-                "text": "t095",
+                "text": "t107",
                 "children": []
               }
             ]
@@ -1050,19 +1235,19 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t096",
+            "text": "t108",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t097",
+            "text": "t109",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t098",
+            "text": "t110",
             "children": []
           },
           {
@@ -1073,13 +1258,13 @@
               {
                 "kind": "button",
                 "id": "gpuon",
-                "text": "t099",
+                "text": "t111",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "gpuoff",
-                "text": "t100",
+                "text": "t112",
                 "children": []
               }
             ]
@@ -1087,7 +1272,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t101",
+            "text": "t113",
             "children": []
           },
           {
@@ -1098,13 +1283,13 @@
               {
                 "kind": "button",
                 "id": "teston",
-                "text": "t102",
+                "text": "t114",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "testoff",
-                "text": "t103",
+                "text": "t115",
                 "children": []
               },
               {
@@ -1125,19 +1310,19 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t104",
+            "text": "t116",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t105",
+            "text": "t117",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t106",
+            "text": "t118",
             "children": []
           },
           {
@@ -1148,13 +1333,101 @@
               {
                 "kind": "button",
                 "id": "xeon",
-                "text": "t107",
+                "text": "t119",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "xeoff",
-                "text": "t108",
+                "text": "t120",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "gpukitcard",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t121",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t122",
+            "children": []
+          },
+          {
+            "kind": "status",
+            "id": "gknote",
+            "text": "",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "",
+            "children": [
+              {
+                "kind": "button",
+                "id": "gkon",
+                "text": "t123",
+                "children": []
+              },
+              {
+                "kind": "button",
+                "id": "gkoff",
+                "text": "t124",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "card",
+        "id": "rdna4card",
+        "text": "",
+        "children": [
+          {
+            "kind": "subtitle",
+            "id": "",
+            "text": "t125",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t126",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "t127",
+            "children": []
+          },
+          {
+            "kind": "text",
+            "id": "",
+            "text": "",
+            "children": [
+              {
+                "kind": "button",
+                "id": "r4on",
+                "text": "t128",
+                "children": []
+              },
+              {
+                "kind": "button",
+                "id": "r4off",
+                "text": "t129",
                 "children": []
               }
             ]
@@ -1169,13 +1442,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t109",
+            "text": "t130",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t110",
+            "text": "t131",
             "children": []
           },
           {
@@ -1186,13 +1459,13 @@
               {
                 "kind": "button",
                 "id": "gmon",
-                "text": "t111",
+                "text": "t132",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "gmoff",
-                "text": "t112",
+                "text": "t133",
                 "children": []
               },
               {
@@ -1213,13 +1486,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t113",
+            "text": "t134",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t114",
+            "text": "t135",
             "children": []
           },
           {
@@ -1230,7 +1503,7 @@
               {
                 "kind": "button",
                 "id": "tccg",
-                "text": "t115",
+                "text": "t136",
                 "children": []
               },
               {
@@ -1251,13 +1524,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t116",
+            "text": "t137",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t117",
+            "text": "t138",
             "children": []
           },
           {
@@ -1268,7 +1541,7 @@
               {
                 "kind": "button",
                 "id": "settings",
-                "text": "t118",
+                "text": "t139",
                 "children": []
               }
             ]
@@ -1283,13 +1556,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t119",
+            "text": "t140",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t120",
+            "text": "t141",
             "children": []
           },
           {
@@ -1300,7 +1573,7 @@
               {
                 "kind": "button",
                 "id": "gpumap",
-                "text": "t121",
+                "text": "t142",
                 "children": []
               },
               {
@@ -1321,7 +1594,7 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t122",
+            "text": "t143",
             "children": []
           },
           {
@@ -1332,18 +1605,18 @@
               {
                 "kind": "text",
                 "id": "",
-                "text": "t123",
+                "text": "t144",
                 "children": []
               },
               {
                 "kind": "text",
                 "id": "",
-                "text": "t124",
+                "text": "t145",
                 "children": [
                   {
                     "kind": "button",
                     "id": "armreqon",
-                    "text": "t125",
+                    "text": "t146",
                     "children": []
                   }
                 ]
@@ -1353,7 +1626,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t126",
+            "text": "t147",
             "children": []
           },
           {
@@ -1364,31 +1637,31 @@
               {
                 "kind": "button",
                 "id": "armon",
-                "text": "t127",
+                "text": "t148",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "armoff",
-                "text": "t128",
+                "text": "t149",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "armchk",
-                "text": "t129",
+                "text": "t150",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "armclt",
-                "text": "t130",
+                "text": "t151",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "armtr",
-                "text": "t131",
+                "text": "t152",
                 "children": []
               }
             ]
@@ -1424,7 +1697,7 @@
                   {
                     "kind": "button",
                     "id": "armcancel",
-                    "text": "t132",
+                    "text": "t153",
                     "children": []
                   }
                 ]
@@ -1445,13 +1718,13 @@
               {
                 "kind": "text",
                 "id": "",
-                "text": "t133",
+                "text": "t154",
                 "children": []
               },
               {
                 "kind": "text",
                 "id": "",
-                "text": "t134",
+                "text": "t155",
                 "children": []
               },
               {
@@ -1467,21 +1740,21 @@
                       {
                         "kind": "option",
                         "id": "both",
-                        "text": "t135",
+                        "text": "t156",
                         "children": [],
                         "value": "both"
                       },
                       {
                         "kind": "option",
                         "id": "arm",
-                        "text": "t136",
+                        "text": "t157",
                         "children": [],
                         "value": "arm"
                       },
                       {
                         "kind": "option",
                         "id": "intel",
-                        "text": "t137",
+                        "text": "t158",
                         "children": [],
                         "value": "intel"
                       }
@@ -1495,14 +1768,14 @@
                       {
                         "kind": "option",
                         "id": "arm",
-                        "text": "t138",
+                        "text": "t159",
                         "children": [],
                         "value": "arm"
                       },
                       {
                         "kind": "option",
                         "id": "intel",
-                        "text": "t139",
+                        "text": "t160",
                         "children": [],
                         "value": "intel"
                       }
@@ -1511,7 +1784,7 @@
                   {
                     "kind": "button",
                     "id": "armbrewgo",
-                    "text": "t140",
+                    "text": "t161",
                     "children": []
                   }
                 ]
@@ -1536,7 +1809,7 @@
       {
         "kind": "title",
         "id": "",
-        "text": "t141",
+        "text": "t162",
         "children": []
       },
       {
@@ -1547,13 +1820,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t142",
+            "text": "t163",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t143",
+            "text": "t164",
             "children": []
           },
           {
@@ -1564,12 +1837,12 @@
               {
                 "kind": "step",
                 "id": "",
-                "text": "t144",
+                "text": "t165",
                 "children": [
                   {
                     "kind": "button",
                     "id": "uw",
-                    "text": "t145",
+                    "text": "t166",
                     "children": []
                   }
                 ]
@@ -1577,18 +1850,18 @@
               {
                 "kind": "step",
                 "id": "",
-                "text": "t146",
+                "text": "t167",
                 "children": []
               },
               {
                 "kind": "step",
                 "id": "",
-                "text": "t147",
+                "text": "t168",
                 "children": [
                   {
                     "kind": "button",
                     "id": "uwr",
-                    "text": "t148",
+                    "text": "t169",
                     "children": []
                   }
                 ]
@@ -1619,7 +1892,7 @@
       {
         "kind": "title",
         "id": "",
-        "text": "t149",
+        "text": "t170",
         "children": []
       },
       {
@@ -1630,19 +1903,19 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t150",
+            "text": "t171",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t151",
+            "text": "t172",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t152",
+            "text": "t173",
             "children": []
           },
           {
@@ -1653,13 +1926,13 @@
               {
                 "kind": "button",
                 "id": "sl",
-                "text": "t153",
+                "text": "t174",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "fl",
-                "text": "t154",
+                "text": "t175",
                 "children": []
               }
             ]
@@ -1667,7 +1940,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t155",
+            "text": "t176",
             "children": []
           },
           {
@@ -1686,13 +1959,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t156",
+            "text": "t177",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t157",
+            "text": "t178",
             "children": []
           },
           {
@@ -1709,25 +1982,25 @@
               {
                 "kind": "button",
                 "id": "mk",
-                "text": "t158",
+                "text": "t179",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "up",
-                "text": "t159",
+                "text": "t180",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "cf",
-                "text": "t160",
+                "text": "t181",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "cr",
-                "text": "t161",
+                "text": "t182",
                 "children": []
               }
             ]
@@ -1742,13 +2015,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t162",
+            "text": "t183",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t163",
+            "text": "t184",
             "children": []
           },
           {
@@ -1759,13 +2032,13 @@
               {
                 "kind": "button",
                 "id": "od",
-                "text": "t164",
+                "text": "t185",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "dr",
-                "text": "t165",
+                "text": "t186",
                 "children": []
               }
             ]
@@ -1773,7 +2046,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t166",
+            "text": "t187",
             "children": []
           },
           {
@@ -1793,7 +2066,7 @@
       {
         "kind": "legal",
         "id": "",
-        "text": "t167",
+        "text": "t188",
         "children": []
       }
     ]
