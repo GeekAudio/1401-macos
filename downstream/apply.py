@@ -30,6 +30,7 @@ def apply(ref, build):
     source = replace(source, 'import WebKit', 'import SwiftUI')
     source = replace(source, 'NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKUIDelegate, URLSessionDownloadDelegate', 'NSObject, NSApplicationDelegate, URLSessionDownloadDelegate')
     source = replace(source, 'var web: WKWebView!', 'let native = NativeModel()')
+    source = replace(source, '    var webLock: WebLock?\n', '')
     source = replace(source, '    let native = NativeModel()', '    let native = NativeModel()\n    let appUpdateClient = AppUpdateClient()\n    let automaticAppUpdates = AutomaticAppUpdates()')
     begin = source.index('        let cfg = WKWebViewConfiguration()')
     end = source.index('        NSApp.activate(ignoringOtherApps: true)', begin)
@@ -68,6 +69,16 @@ def apply(ref, build):
                 "vmdOrRaid": true, "metal": ["NVIDIA GeForce RTX 3080"],
                 "gpus": [["name": "NVIDIA GeForce RTX 3080", "supported": true], ["name": "Intel Xe", "xe": true]],
                 "packages": [], "installedDriverVersion": Package.version, "version": Package.version])
+            if CommandLine.arguments.contains("--ui-gpu-fixture") {
+                native.machine["gpus"] = [
+                    ["name": "NVIDIA GeForce GTX 1080", "vendor": "10DE", "gpukit": "legacyrm"],
+                    ["name": "AMD Radeon RX 9070", "vendor": "1002", "rdna4": true],
+                    ["name": "AMD Radeon RX 6700", "vendor": "1002", "device": "73DF"],
+                ]
+            }
+            if CommandLine.arguments.contains("--ui-security-fixture") {
+                native.machine["codesign"] = ["ready": true, "listed": 24]
+            }
             native.receive("usb", [
                 "controllers": [["key": "XHC0", "controller": "XHC0", "vendor": "8086", "device": "7A60",
                     "ports": [["name": "HS01", "usb3": false, "devices": [
@@ -156,6 +167,11 @@ def apply(ref, build):
         shutil.copy2(ROOT / 'downstream' / name, ROOT / 'mac/Sources' / name)
     cfg = CONFIG
     public = (ROOT / 'downstream/release-public-key.txt').read_text().strip()
+    app_js = (ROOT / 'mac/Resources/app.js').read_text()
+    gpu_ids = json.loads(re.search(r'^const EXP_GPU_IDS = (\{[^\n]+\});$', app_js, re.M).group(1))
+    gpu_rows = ',\n'.join(
+        f'        {json.dumps(name)}: {json.dumps(ids)}' for name, ids in gpu_ids.items()
+    )
     generated = f'''import Foundation
 enum Downstream {{
     static let repository = "{cfg['repository']}"
@@ -166,6 +182,9 @@ enum Downstream {{
     static let releases = source + "/releases"
     static let issues = source + "/issues/new"
     static let api = "https://api.github.com/repos/" + repository
+    static let experimentalGPUIds: [String: Set<String>] = [
+{gpu_rows}
+    ]
 }}
 '''
     (ROOT / 'mac/Sources/Downstream.swift').write_text(generated)
@@ -179,7 +198,9 @@ enum Downstream {{
     sig = sig.replace('= ReleaseSignature.publicKeyBase64', '= AppReleaseSignature.publicKeyBase64')
     (ROOT / 'mac/Sources/AppReleaseSignature.swift').write_text(sig)
     app_name = cfg['app_name']
-    buildscript = replace(original_build, 'APP=$OUT/1401.app', f'APP="$OUT/{app_name}.app"').replace('-framework WebKit', '-framework SwiftUI')
+    buildscript = replace(original_build, 'APP=$OUT/1401.app', f'APP="$OUT/{app_name}.app"')
+    buildscript = replace(buildscript, '-framework WebKit -framework Metal', '-framework SwiftUI -framework Metal')
+    buildscript = replace(buildscript, 'Sources/main.swift Sources/WebLock.swift', 'Sources/main.swift')
     for key in ('CFBundleName', 'CFBundleDisplayName'):
         buildscript = replace(buildscript, f'<key>{key}</key><string>1401</string>', f'<key>{key}</key><string>{app_name}</string>')
     buildscript = replace(buildscript, 'Sources/SettingsPanel.swift', 'Sources/NativeSettingsPanel.swift Sources/NativeSettingsSafety.swift Sources/NativeSettingsControls.swift')

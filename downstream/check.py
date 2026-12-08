@@ -77,7 +77,10 @@ assert 'automaticAppUpdates.beginUpdate(version: latestApp?.version)' in source
 assert 'self.replaceAppWhenIdle(version: l.version)' in source
 assert 'self.latestApp =' in app_updater
 assert 'self.latestApp =' not in section(source, '    func checkRelease(', '    func startDownload(')
-assert '-framework WebKit' not in (root / 'mac/build.sh').read_text()
+buildscript = (root / 'mac/build.sh').read_text()
+app_compile = section(buildscript, 'HASHES=$(mktemp -d)/BundleHashes.swift', '# --options runtime,library:')
+assert '-framework WebKit' not in app_compile and 'Sources/WebLock.swift' not in app_compile
+assert 'WebLock' not in source
 public = (root / 'downstream/release-public-key.txt').read_text().strip()
 assert len(base64.b64decode(public)) == 32
 assert 'static let publicKeyBase64 = "' + public + '"' in (root / 'mac/Sources/AppReleaseSignature.swift').read_text()

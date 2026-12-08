@@ -42,6 +42,11 @@ for CATEGORY in display apps test-drivers; do
   "${SNAPSHOT[@]}" --ui-page "$PAGE_ID" --ui-category "$CATEGORY" --ui-snapshot "$DIST_DIR/ui-$PAGE_ID-$CATEGORY.png"
   test -s "$DIST_DIR/ui-$PAGE_ID-$CATEGORY.png"
 done
+"${SNAPSHOT[@]}" --ui-page experimental --ui-category test-drivers --ui-gpu-fixture \
+  --ui-focus gpukitcard --ui-snapshot "$DIST_DIR/ui-experimental-graphics.png"
+test -s "$DIST_DIR/ui-experimental-graphics.png"
+"${SNAPSHOT[@]}" --ui-page drv --ui-security-fixture --ui-focus csbanner --ui-snapshot "$DIST_DIR/ui-code-signing.png"
+test -s "$DIST_DIR/ui-code-signing.png"
 "${SNAPSHOT[@]}" --ui-page drv --ui-progress --ui-focus updr --ui-snapshot "$DIST_DIR/ui-progress-updates.png"
 test -s "$DIST_DIR/ui-progress-updates.png"
 "${SNAPSHOT[@]}" --ui-page crash --ui-snapshot "$DIST_DIR/ui-crash-dark.png" -theme dark

@@ -32,7 +32,7 @@ struct NativeTaskState {
         case "updateDriver":
             if !setupRunning && !downloadPending { start("driverUpdate", "drv", "upddrv", L10n.ui("正在下载驱动更新", "Downloading driver update")) }
         case "updateApp": start("appUpdate", "drv", "updapp", L10n.ui("正在下载并校验 App", "Downloading and verifying app"))
-        case "run", "verbose", "backlight", "hidpi", "gputest", "xe", "osupdate", "usbWrite",
+        case "run", "verbose", "backlight", "hidpi", "gputest", "xe", "rdna4", "gpukit", "codesign", "osupdate", "usbWrite",
              "hybrid", "experimental", "gpuboost", "ryzenpower", "autologinoff":
             guard !setupRunning && !downloadPending else { return }
             switch action {
@@ -48,6 +48,11 @@ struct NativeTaskState {
             case "hidpi": start("setup", "tools", "hdon", L10n.ui("正在设置 HiDPI 显示模式", "Configuring HiDPI display mode"))
             case "gputest": start("setup", "experimental", "gpuon", L10n.ui("正在配置测试驱动", "Configuring test driver"))
             case "xe": start("setup", "experimental", "xeon", L10n.ui("正在设置 Intel Xe 图形", "Configuring Intel Xe graphics"))
+            case "rdna4": start("setup", "experimental", "r4on", L10n.ui("正在设置 AMD RDNA 4 图形", "Configuring AMD RDNA 4 graphics"))
+            case "gpukit":
+                start("setup", source == "gkbannergo" ? "drv" : "experimental", "gkon",
+                      L10n.ui("正在设置旧款显卡驱动", "Configuring older graphics card drivers"))
+            case "codesign": start("setup", "drv", "csbannergo", L10n.ui("正在设置代码签名检查", "Configuring code-signing checks"))
             case "osupdate":
                 if command["cancel"] as? Bool == true { start("setup", "drv", "updc", L10n.ui("正在取消 Tahoe 升级准备", "Cancelling Tahoe upgrade preparation")) }
                 else if !(command["pkg"] as? String ?? "").isEmpty { start("setup", "drv", "upd", L10n.ui("正在准备 Tahoe 升级", "Preparing for the Tahoe upgrade")) }

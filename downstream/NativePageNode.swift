@@ -63,7 +63,8 @@ enum NativePageLayout {
         var measurements: [PageNode] = []
         for card in tools.children where card.kind != "title" {
             if card.id == "exppane" { switches.append(card) }
-            else if card.id == "xecard" || card.contains(id: "gpuon") { testDrivers.append(card) }
+            else if ["xecard", "gpukitcard", "rdna4card"].contains(card.id)
+                || card.contains(id: "gpuon") { testDrivers.append(card) }
             else if card.id == "vmdpane" { storageHelp.append(card) }
             else if card.contains(id: "gpumap") { measurements.append(card) }
             else if card.id == "armcard" || card.contains(id: "tccg") { apps.append(card) }

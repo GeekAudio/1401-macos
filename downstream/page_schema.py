@@ -25,7 +25,9 @@ def rich(e):
     if isinstance(e,str): return e
     if e.tag in ('svg','button','select','pre'): return ''
     text = ''.join(rich(c) for c in e.children)
-    if e.tag == 'b': return '**'+text+'**'
+    if e.tag == 'b':
+        if e.attrs.get('id') == 'gkname' and not text: text = '{{gkname}}'
+        return '**'+text+'**'
     if e.tag == 'i': return '*'+text+'*'
     if e.tag == 'a':
         href = e.attrs.get('href', '')

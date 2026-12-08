@@ -111,7 +111,7 @@ for (pageID, categoryID, anchors) in [
     ("tools", "display", ["settings", "hybcopy", "gmon"]),
     ("tools", "apps", ["armcard", "tccg"]),
     ("experimental", "switches", ["exppane", "expapply"]),
-    ("experimental", "test-drivers", ["gpuon", "teston", "xecard"]),
+    ("experimental", "test-drivers", ["gpuon", "teston", "xecard", "gpukitcard", "rdna4card"]),
     ("efi", "", ["vmdpane"]),
     ("crash", "", ["gpumap", "sl"]),
 ] {
@@ -162,6 +162,67 @@ check(toolModel.efi == "config:/Volumes/EFI/EFI/OC/config.plist" && !toolModel.c
       "picked OpenCore config selects the matching upstream config path")
 toolModel.press("settings")
 check(sentToolCommands.last?["act"] as? String == "settings", "driver settings uses the upstream action")
+let gpuModel = NativeModel()
+var gpuCommands: [[String: Any]] = []
+gpuModel.action = { gpuCommands.append($0) }
+gpuModel.efi = "disk2s1"
+gpuModel.machine = ["arch": "x86_64", "major": 26, "minor": 7,
+                    "gpus": [["name": "Intel Xe", "vendor": "8086", "xe": true]]]
+check(gpuModel.visible("xecard") && gpuModel.visible("xebanner"), "Intel Xe-only Mac gets setup guidance")
+gpuModel.machine["xeLoaded"] = "0.8.6"
+check(gpuModel.text("xebannertext").contains("0.8.7"), "older WhateverXe needs the upstream update")
+gpuModel.machine["xeLoaded"] = "0.8.7"
+check(gpuModel.visible("xebanner"), "WhateverXe still needs its Metal package")
+gpuModel.machine["xePkg"] = true
+check(!gpuModel.visible("xebanner"), "guidance clears once the WhateverXe package is present")
+gpuModel.machine["xePkg"] = false
+gpuModel.machine["metal"] = ["Intel UHD Graphics"]
+check(!gpuModel.visible("xebanner"), "Intel Metal suppresses setup guidance")
+
+gpuModel.machine["gpus"] = [
+    ["name": "NVIDIA GeForce GTX 780", "vendor": "10DE", "gpukit": "kepler"],
+    ["name": "AMD Radeon RX 9070", "vendor": "1002", "rdna4": true],
+    ["name": "AMD Radeon RX 6700", "vendor": "1002", "device": "73df"]
+]
+check(gpuModel.visible("rdna4card") && gpuModel.visible("gkbanner") &&
+      gpuModel.gpuKitDisplayName.contains("NVIDIA Kepler"), "GPU-specific panels reflect upstream hardware scan")
+check(gpuModel.experimentalVisible("navi2x") && !gpuModel.experimentalVisible("rkl") &&
+      gpuModel.experimentalVisible("hda"), "hardware-specific experiments match their PCI IDs")
+gpuModel.press("gkbannergo")
+check(gpuCommands.last?["act"] as? String == "gpukit" && gpuCommands.last?["kit"] as? String == "kepler" &&
+      gpuCommands.last?["on"] as? Bool == true && gpuCommands.last?["efi"] as? String == "disk2s1",
+      "legacy GPU banner sends the correct kit and selected EFI")
+gpuModel.machine["gpukitsOn"] = ["kepler"]
+check(!gpuModel.visible("gkbanner") && gpuModel.visible("gpukitcard"), "installed kit keeps its management card")
+gpuModel.press("gkoff")
+check(gpuCommands.last?["act"] as? String == "gpukit" && gpuCommands.last?["on"] as? Bool == false, "legacy kit removal uses upstream action")
+gpuModel.press("r4on")
+check(gpuCommands.last?["act"] as? String == "rdna4" && gpuCommands.last?["on"] as? Bool == true, "RDNA 4 setup uses upstream action")
+gpuModel.machine["major"] = 15
+check(!gpuModel.visible("gpukitcard"), "the Kepler kit is offered only on macOS 26")
+gpuModel.machine["major"] = 26
+gpuModel.machine["gpus"] = [["name": "GTX 1080", "gpukit": "legacyrm"]]
+check(gpuModel.visible("gpukitcard") && !gpuModel.visible("gkbanner") && !gpuModel.text("gknote").isEmpty,
+      "Maxwell/Pascal has a kernel-only kit without an install banner")
+
+let commandCount = gpuCommands.count
+gpuModel.press("csbannergo")
+gpuModel.press("r4off")
+check(gpuCommands.count == commandCount, "unavailable hardware and code-signing operations stay gated")
+gpuModel.machine["codesign"] = ["ready": true, "listed": 24]
+check(gpuModel.visible("csbanner") && gpuModel.text("csbannertext").contains("24"), "code-signing offer follows NMTrust scan")
+gpuModel.press("csbannergo")
+check(gpuCommands.last?["act"] as? String == "codesign" && gpuCommands.last?["on"] as? Bool == true, "code signing can be restored")
+gpuModel.machine["codesign"] = ["pending": true]
+check(!gpuModel.visible("csbanner") && gpuModel.visible("cson") && gpuModel.text("csontext").contains("下次"),
+      "pending code signing requires a restart")
+gpuModel.press("csoff")
+check(gpuCommands.last?["act"] as? String == "codesign" && gpuCommands.last?["on"] as? Bool == false, "code signing can be switched back off")
+gpuModel.downloading = true
+let commandsBeforeBusy = gpuCommands.count
+gpuModel.press("csoff")
+check(gpuModel.disabled("csoff") && gpuCommands.count == commandsBeforeBusy, "code-signing changes wait for existing work")
+
 testAutomaticUpdates()
 testUpdateClient()
 print("Native installation gates, release channel, Ed25519 authenticity and task progress: \(passed) checks passed")
