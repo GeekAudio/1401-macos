@@ -9,15 +9,13 @@ root = pathlib.Path(__file__).resolve().parents[1]
 state = json.loads((root / 'downstream/state.json').read_text())
 print(f'''同步 [NullMoth 1401 {state["driver_version"]}](https://github.com/nullmoth/1401/commit/{state["upstream_sha"]})。
 
-- 安装、更新和移除驱动时显示实时日志和已运行时间。部分操作在一段时间内没有新日志时，界面会显示上次输出距今多久。
-- 报告页加入「清除旧报告」。同步上游的增量日志、整机诊断、个人信息脱敏以及网络超时处理。
-- 同步驱动设置保存修复。旧款显卡已有 Metal 加速时，1401 不再提示重复安装；由 1401 安装的套件仍可管理。
+- 遇到尚未包含所选实验驱动的 OpenCore EFI 时，1401 会从 NullMoth 镜像下载对应驱动，核验 SHA-256 后补装。适用于上游支持的 AMD RDNA 3、Navi 22／24、RDNA 2 与 Vega 核显，以及 Intel Rocket Lake。
+- 安装流程会把排在 Lilu.kext 前面的 AMFIPass.kext 移至 Lilu.kext 后方。
 
 Synced with NullMoth 1401 {state["driver_version"]}.
 
-- Driver installation, updating and removal display live logs and elapsed time.
-- The Reports tab can clear old reports. This build includes incremental log collection, machine-wide diagnostics, personal data redaction and request timeouts.
-- Driver settings save again. Older GPU kits are offered only where needed, and existing kits remain manageable.
+- When OpenCore lacks the selected experimental graphics driver, 1401 fetches it from the NullMoth mirror, verifies its SHA-256, and adds it.
+- Setup moves AMFIPass.kext after Lilu.kext when their order is reversed.
 ''')
 if args.manual:
     print('''此预发行版提供手动下载。下载 ZIP 或 DMG 后，按 SHA256SUMS.txt 核验文件并将 App 放到「应用程序」。现有 App 自动更新继续使用上一份带更新签名的正式 Release。

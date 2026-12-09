@@ -26,7 +26,10 @@ def apply(ref, build):
     source = upstream(ref, 'mac/Sources/main.swift')
     driver = re.search(r'struct Package \{\s+static let version = "([^"]+)"', source).group(1)
     original_build = upstream(ref, 'mac/build.sh')
-    app_version = re.search(r'CFBundleShortVersionString</key><string>([^<]+)', original_build).group(1) + '.' + str(build)
+    upstream_app = re.search(r'CFBundleShortVersionString</key><string>([^<]+)', original_build).group(1)
+    # The third component is the fork's build number. Adding an upstream patch in that slot
+    # would make e.g. 3.4.1.187 compare older than the already published 3.4.186.
+    app_version = '.'.join(upstream_app.split('.')[:2] + [str(build)])
     source = replace(source, 'import WebKit', 'import SwiftUI')
     source = replace(source, 'NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKUIDelegate, URLSessionDownloadDelegate', 'NSObject, NSApplicationDelegate, URLSessionDownloadDelegate')
     source = replace(source, 'var web: WKWebView!', 'let native = NativeModel()')

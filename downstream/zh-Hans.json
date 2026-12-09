@@ -116,5 +116,9 @@
   "Homebrew was not set up: the password prompt was cancelled.": "Homebrew 未设置：密码输入被取消。",
   "The Homebrew folders could not be created. %@": "无法创建 Homebrew 文件夹。%@",
   "Cancelled. What was already set up stays; Set up Homebrew again continues from there.": "已取消。已经设置好的部分会保留；再次点按“设置 Homebrew”可从中断处继续。",
-  "Homebrew is set up. Open a new Terminal window.": "Homebrew 已设置。请打开一个新的终端窗口。"
+  "Homebrew is set up. Open a new Terminal window.": "Homebrew 已设置。请打开一个新的终端窗口。",
+  "STOP %@.kext could not be downloaded from the NullMoth mirror. Check the internet connection and try again - nothing changed": "无法从 NullMoth 镜像下载 %@.kext。请检查网络连接后重试。本次更改未应用。",
+  "STOP the downloaded %@.kext did not match its SHA-256 - nothing changed": "下载的 %@.kext 未通过 SHA-256 校验。本次更改未应用。",
+  "STOP this EFI carries the RDNA 4 driver, which cannot load beside AMDRadeonRDNA3.kext - nothing changed": "当前 EFI 已包含 RDNA 4 驱动，无法同时加载 AMDRadeonRDNA3.kext。本次更改未应用。",
+  "CHANGE Kernel -> Add: move AMFIPass.kext below Lilu.kext (a Lilu plugin listed before Lilu never loads)": "更改 Kernel → Add：将 AMFIPass.kext 移到 Lilu.kext 之后，使 Lilu 能够加载该插件。"
 }
