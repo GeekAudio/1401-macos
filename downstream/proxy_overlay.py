@@ -134,8 +134,7 @@ EDITS_28 = [
 ]
 
 
-EDITS_29 = [
-    ('''func syncGet(_ url: URL, timeout: TimeInterval) -> Data? {
+SYNC_GET_EDIT = ('''func syncGet(_ url: URL, timeout: TimeInterval) -> Data? {
     guard url.scheme == "https" else { return nil }
     var out: Data? = nil
     let sem = DispatchSemaphore(value: 0)
@@ -154,7 +153,17 @@ EDITS_29 = [
      '''func syncGet(_ url: URL, timeout: TimeInterval) -> Data? {
     guard url.scheme == "https" else { return nil }
     return GitHubRetry.syncData(url: url, timeout: timeout)
-}'''),
+}''')
+
+def instrument_net(source):
+    return replace_once(source, *SYNC_GET_EDIT)
+
+
+def strip_net(source):
+    return replace_once(source, *reversed(SYNC_GET_EDIT))
+
+
+EDITS_29 = [
     ('''        var mirror: URL? = nil''', '''        var mirror: URL? = nil
         var githubRetryURLs: [URL] = []'''),
     ('''        let task = downloadSession.downloadTask(with: url)
@@ -164,12 +173,12 @@ EDITS_29 = [
         pendingDownload = (task.taskIdentifier, DownloadPlan(name: name, sha: sha, efi: efi, fromRelease: fromRelease,
                                                               sig: sig, mirror: mirrorURL(url),
                                                               githubRetryURLs: Array(retryURLs.dropFirst())))'''),
-    ('''        URLSession.shared.dataTask(with: rq) { data, resp, err in
+    ('''        timedSession(30).dataTask(with: rq) { data, resp, err in
             let fail: (String) -> Void = { self.send("upd", ["state": "error", "why": $0]) }''',
-     '''        GitHubRetry.dataTask(with: rq, session: .shared) { data, resp, err in
+     '''        GitHubRetry.dataTask(with: rq, session: timedSession(30)) { data, resp, err in
             let fail: (String) -> Void = { self.send("upd", ["state": "error", "why": $0]) }'''),
-    ('''        URLSession.shared.downloadTask(with: u) { loc, resp, err in''',
-     '''        GitHubRetry.downloadTask(with: u, session: .shared, validate: { sha256($0) == l.sha },
+    ('''        timedSession(30, resource: 1800).downloadTask(with: u) { loc, resp, err in''',
+     '''        GitHubRetry.downloadTask(with: u, session: timedSession(30, resource: 1800), validate: { sha256($0) == l.sha },
                                   onRetry: { self.send("appupd", ["state": "retry", "version": l.version]) }) { loc, resp, err in'''),
     ('''        let code = (t.response as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else {

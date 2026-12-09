@@ -258,6 +258,12 @@
             "children": []
           },
           {
+            "kind": "status",
+            "id": "runstat",
+            "text": "",
+            "children": []
+          },
+          {
             "kind": "text",
             "id": "",
             "text": "t022",
@@ -1934,13 +1940,19 @@
                 "id": "fl",
                 "text": "t175",
                 "children": []
+              },
+              {
+                "kind": "button",
+                "id": "clr",
+                "text": "t176",
+                "children": []
               }
             ]
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t176",
+            "text": "t177",
             "children": []
           },
           {
@@ -1959,13 +1971,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t177",
+            "text": "t178",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t178",
+            "text": "t179",
             "children": []
           },
           {
@@ -1982,25 +1994,25 @@
               {
                 "kind": "button",
                 "id": "mk",
-                "text": "t179",
-                "children": []
-              },
-              {
-                "kind": "button",
-                "id": "up",
                 "text": "t180",
                 "children": []
               },
               {
                 "kind": "button",
-                "id": "cf",
+                "id": "up",
                 "text": "t181",
                 "children": []
               },
               {
                 "kind": "button",
-                "id": "cr",
+                "id": "cf",
                 "text": "t182",
+                "children": []
+              },
+              {
+                "kind": "button",
+                "id": "cr",
+                "text": "t183",
                 "children": []
               }
             ]
@@ -2015,13 +2027,13 @@
           {
             "kind": "subtitle",
             "id": "",
-            "text": "t183",
+            "text": "t184",
             "children": []
           },
           {
             "kind": "text",
             "id": "",
-            "text": "t184",
+            "text": "t185",
             "children": []
           },
           {
@@ -2032,13 +2044,13 @@
               {
                 "kind": "button",
                 "id": "od",
-                "text": "t185",
+                "text": "t186",
                 "children": []
               },
               {
                 "kind": "button",
                 "id": "dr",
-                "text": "t186",
+                "text": "t187",
                 "children": []
               }
             ]
@@ -2046,7 +2058,7 @@
           {
             "kind": "text",
             "id": "",
-            "text": "t187",
+            "text": "t188",
             "children": []
           },
           {
@@ -2066,7 +2078,7 @@
       {
         "kind": "legal",
         "id": "",
-        "text": "t188",
+        "text": "t189",
         "children": []
       }
     ]

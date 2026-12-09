@@ -8,7 +8,7 @@ import re
 import subprocess
 from progress_overlay import strip_source, strip_setup, instrument_setup
 from auto_update_overlay import strip as strip_auto_update
-from proxy_overlay import strip as strip_proxy
+from proxy_overlay import strip as strip_proxy, strip_net
 from armapps_overlay import strip as strip_arm_apps
 root = pathlib.Path(__file__).resolve().parents[1]
 state = json.loads((root / 'downstream/state.json').read_text())
@@ -81,6 +81,8 @@ buildscript = (root / 'mac/build.sh').read_text()
 app_compile = section(buildscript, 'HASHES=$(mktemp -d)/BundleHashes.swift', '# --options runtime,library:')
 assert '-framework WebKit' not in app_compile and 'Sources/WebLock.swift' not in app_compile
 assert 'WebLock' not in source
+assert strip_net((root / 'mac/Sources/Net.swift').read_text()) == original('mac/Sources/Net.swift')
+assert 'python3 tools/strip_test_hooks.py "$APP"/Contents/Resources/*.sh' in buildscript
 public = (root / 'downstream/release-public-key.txt').read_text().strip()
 assert len(base64.b64decode(public)) == 32
 assert 'static let publicKeyBase64 = "' + public + '"' in (root / 'mac/Sources/AppReleaseSignature.swift').read_text()

@@ -296,7 +296,7 @@ struct NativePageView: View {
     }
     func actionKind(_ id: String) -> NativeActionKind {
         switch id {
-        case "rm": return .destructive
+        case "rm", "clr": return .destructive
         case "swu", "up", "cf", "cr": return .link
         case "efichk", "efimount", "sl": return .primary
         case "xeon", "r4on", "gkon", "gkbannergo", "csbannergo", "tccg": return .primary
@@ -401,11 +401,12 @@ struct NativePageView: View {
             }
             if node.id == "logwrap" {
                 NativeTaskProgress(tasks: model.tasks.at(["logwrap"]))
-                Text(model.output).font(.system(size: 11, design: .monospaced))
+                if let status = node.children.first(where: { $0.id == "runstat" }) { render(status) }
+                Text(model.logOutput).font(.system(size: 11, design: .monospaced))
                     .lineSpacing(NativeStyle.lineGap).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            ForEach(Array(node.children.dropFirst()).filter(isVisible), id: \.key) { render($0) }
+            ForEach(node.children.dropFirst().filter { $0.id != "runstat" && isVisible($0) }, id: \.key) { render($0) }
         }
     }
     func isVisible(_ n: PageNode) -> Bool {

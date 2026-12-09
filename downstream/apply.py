@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from progress_overlay import instrument_source, instrument_setup
 from auto_update_overlay import instrument as instrument_auto_update
-from proxy_overlay import instrument as instrument_proxy
+from proxy_overlay import instrument as instrument_proxy, instrument_net
 from armapps_overlay import instrument as instrument_arm_apps
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -84,6 +84,11 @@ def apply(ref, build):
                     "ports": [["name": "HS01", "usb3": false, "devices": [
                         "USB Audio Interface with a deliberately long descriptive device name to verify complete wrapping"]]]]],
                 "seen": ["XHC0": ["HS01"]]])
+            if CommandLine.arguments.contains("--ui-live-log") {
+                native.receive("run", ["state": "start", "mode": "dry"])
+                native.receive("live", ["STEP Checking the OpenCore settings"])
+                native.receive("livestat", ["secs": 65, "quiet": 31])
+            }
             if CommandLine.arguments.contains("--ui-progress") {
                 switch native.selected {
                 case "drv":
@@ -157,6 +162,7 @@ def apply(ref, build):
                   AppReleaseSignature.verifyBound(data: zipData, product: "1401-mac", version: l.version, signatureBase64: sigText)''')
     source = instrument_proxy(instrument_auto_update(instrument_source(source)))
     (ROOT / 'mac/Sources/main.swift').write_text(source)
+    (ROOT / 'mac/Sources/Net.swift').write_text(instrument_net(upstream(ref, 'mac/Sources/Net.swift')))
     (ROOT / 'mac/Sources/ArmApps.swift').write_text(instrument_arm_apps(upstream(ref, 'mac/Sources/ArmApps.swift')))
     (ROOT / 'mac/Resources/nullmoth-setup.sh').write_text(instrument_setup(upstream(ref, 'mac/Resources/nullmoth-setup.sh')))
     # Mirror the page and its script: a page upstream changed now fails the translation check instead of shipping
@@ -200,7 +206,7 @@ enum Downstream {{
     app_name = cfg['app_name']
     buildscript = replace(original_build, 'APP=$OUT/1401.app', f'APP="$OUT/{app_name}.app"')
     buildscript = replace(buildscript, '-framework WebKit -framework Metal', '-framework SwiftUI -framework Metal')
-    buildscript = replace(buildscript, 'Sources/main.swift Sources/WebLock.swift', 'Sources/main.swift')
+    buildscript = replace(buildscript, 'Sources/SoftFail.swift Sources/WebLock.swift', 'Sources/SoftFail.swift')
     for key in ('CFBundleName', 'CFBundleDisplayName'):
         buildscript = replace(buildscript, f'<key>{key}</key><string>1401</string>', f'<key>{key}</key><string>{app_name}</string>')
     buildscript = replace(buildscript, 'Sources/SettingsPanel.swift', 'Sources/NativeSettingsPanel.swift Sources/NativeSettingsSafety.swift Sources/NativeSettingsControls.swift')

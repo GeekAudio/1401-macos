@@ -5,6 +5,7 @@ import AppKit
 final class NativeModel: ObservableObject {
     @Published var machine: [String: Any] = [:]
     @Published var output = ""
+    @Published private var liveOutput: String?
     @Published var texts: [String: String] = [:]
     @Published var appStatus = ""
     @Published var busy = false
@@ -22,6 +23,7 @@ final class NativeModel: ObservableObject {
     @Published var early = false
     @Published var testerOn = false
     @Published var collecting = false
+    @Published private(set) var clearingReports = false
     @Published var mappingGPU = false
     @Published var armOn = false
     @Published var armOk = false
@@ -73,6 +75,8 @@ final class NativeModel: ObservableObject {
     var action: ([String: Any]) -> Void = { _ in }
 
     var working: Bool { busy || downloading }
+    var reportOperationInProgress: Bool { collecting || clearingReports }
+    var logOutput: String { output + (liveOutput ?? "") }
     var canInstall: Bool { !working && !package.isEmpty && previewed }
     var gpus: [[String: Any]] { machine["gpus"] as? [[String: Any]] ?? [] }
     var card: [String: Any]? { gpus.first { $0["supported"] as? Bool == true } ?? gpus.first { $0["vendor"] as? String == "10DE" } }
@@ -100,6 +104,12 @@ final class NativeModel: ObservableObject {
         guard let gpu = gpus.first(where: { !($0["gpukit"] as? String ?? "").isEmpty }),
               let id = gpu["gpukit"] as? String, let kit = Self.gpuKits[id],
               kit.versions.contains(major) else { return nil }
+        let installed = (machine["gpukitsOn"] as? [String] ?? []).contains(id)
+        let vendors = ["1002": "AMD|Radeon|FirePro", "10DE": "NVIDIA|GeForce|Quadro", "8086": "Intel|Iris|HD Graphics"]
+        if !installed, let pattern = vendors[gpu["vendor"] as? String ?? ""],
+           metal.contains(where: { $0.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }) {
+            return nil
+        }
         return (id, gpu["name"] as? String ?? "", kit.name)
     }
 
@@ -311,8 +321,26 @@ final class NativeModel: ObservableObject {
                 output += localizedSetupNote(line) + "\n"
                 if line.hasPrefix("NOTE candidate "), let disk = line.split(separator: " ").dropFirst(2).first.map(String.init), !candidates.contains(disk) { candidates.append(disk); if efi == "auto" { efi = disk } }
             }
+        case "live":
+            guard let current = liveOutput, let lines = data as? [String], !lines.isEmpty else { return }
+            showLog = true
+            liveOutput = current + lines.map(localizedSetupNote).joined(separator: "\n") + "\n"
+        case "liveclear":
+            liveOutput = nil
+            texts["runstat"] = nil
+        case "livestat":
+            guard liveOutput != nil, let seconds = d["secs"] as? Int, seconds >= 0 else { return }
+            let quiet = d["quiet"] as? Int ?? 0
+            let elapsed = operationDuration(seconds)
+            let last = operationDuration(quiet)
+            texts["runstat"] = quiet >= 30
+                ? L10n.ui("已运行 \(elapsed)。距离上一条日志已有 \(last)，部分步骤可能几分钟没有输出。",
+                          "Running for \(elapsed). The last line arrived \(last) ago. Some steps take minutes between messages.")
+                : L10n.ui("已运行 \(elapsed)", "Running for \(elapsed)")
         case "run":
             busy = state == "start"
+            liveOutput = busy ? "" : nil
+            texts["runstat"] = nil
             if busy { output = ""; showLog = true; return }
             if !reason.isEmpty { showLog = true; output += reason + "\n" }
             if state == "cancelled" {
@@ -471,6 +499,24 @@ final class NativeModel: ObservableObject {
         case "diagnosticReceipt": texts["drr"] = ZH.text(d["text"] as? String ?? "")
         case "gpumapStatus": texts["gpumapr"] = ZH.text(d["text"] as? String ?? ""); if d["done"] as? Bool == true { mappingGPU = false }
         case "arm": arm(event: d)
+        case "reportsCleared":
+            clearingReports = false
+            guard d["ok"] as? Bool == true else {
+                let cancelled = d["why"] as? String == "Nothing was cleared."
+                texts["slr"] = cancelled || reason.isEmpty
+                    ? L10n.ui("未清除报告。", "Nothing was cleared.") : reason
+                return
+            }
+            let local = max(0, d["local"] as? Int ?? 0)
+            let server = d["server"] as? Int ?? -1
+            let remote = server >= 0
+                ? L10n.ui("nullmothsystems.com 已删除本机提交的 \(server) 份报告。",
+                          "nullmothsystems.com deleted \(server) report(s) from this Mac.")
+                : L10n.ui("暂时无法连接 nullmothsystems.com。下次发送时，服务器上的旧报告将被替换。",
+                          "nullmothsystems.com could not be reached. Your next send will replace the reports there.")
+            texts["slr"] = L10n.ui("已清除本机保存的 \(local) 份报告。", "Cleared \(local) saved report(s) on this Mac.")
+                + " " + remote
+                + L10n.ui(" 此后仅发送清除操作之后写入的日志。", " Future sends include only logs written after this.")
         case "logsDone":
             collecting = false
             let errors = (d["errors"] as? [String] ?? []).map(ZH.text).joined(separator: L10n.ui("；", "; "))
@@ -640,6 +686,11 @@ final class NativeModel: ObservableObject {
         Binding(get: { self.experimentalOn.contains(id) }, set: { self.setExperimental(id, enabled: $0) })
     }
     func connector(_ p: [String: Any]) -> Int { let v = p["connector"] as? Int ?? -1; return p["connectorKnown"] as? Bool == true && [0,3,9,10,255].contains(v) ? v : p["usb3"] as? Bool == true ? 3 : 0 }
+    private func operationDuration(_ seconds: Int) -> String {
+        if seconds < 60 { return L10n.ui("\(seconds) 秒", "\(seconds) s") }
+        return L10n.ui("\(seconds / 60) 分 \(seconds % 60) 秒", "\(seconds / 60) min \(seconds % 60) s")
+    }
+
     private func localizedSetupNote(_ line: String) -> String {
         let bootPrefix = "NOTE boot-path:"
         if line.hasPrefix(bootPrefix) {
@@ -767,7 +818,7 @@ final class NativeModel: ObservableObject {
         if busy && ["dry","go","rm","dl","updchk","upddrv","upd","updc","hdon","hdoff","xeon","xeoff","tccg"].contains(id) { return true }
         if downloading && ["dl","updchk","upddrv"].contains(id) { return true }
         if working && ["r4on", "r4off", "gkon", "gkoff", "gkbannergo", "csbannergo", "csoff"].contains(id) { return true }
-        switch id { case "dry":return package.isEmpty;case "go":return !canInstall;case "rs":return !installed;case "upd":return goodPackage == nil || major != 15 || eligibility != nil || machine["nativeMacPro"] as? Bool == true;case "updapp":return appUpdating;case "tccg":return tccGranting;case "uw":return watching;case "efichk":return checkingEFI;case "efimount":return mountingEFI;case "gpumap":return mappingGPU;case "sl","fl":return collecting;case "armon":return armStarting;case "armtr":return !(armOn && armOk) || armRunning;case "armcancel":return armCancelling;case "armoff","armchk","armclt":return armRunning;case "armbrewgo":return !armOn || armRunning;case "armbrewpick","armbrewprim":return armRunning;case "gmon","gmoff":return gameModeBusy;case "hybcopy","hybimport","hyboff","expapply","boston","bostoff","bostrm","ryzon","ryzstat","ryzoff","autologinoff":return busy || downloading;case "cfgpick":return configPickerBusy;default:return false }
+        switch id { case "dry":return package.isEmpty;case "go":return !canInstall;case "rs":return !installed;case "upd":return goodPackage == nil || major != 15 || eligibility != nil || machine["nativeMacPro"] as? Bool == true;case "updapp":return appUpdating;case "tccg":return tccGranting;case "uw":return watching;case "efichk":return checkingEFI;case "efimount":return mountingEFI;case "gpumap":return mappingGPU;case "sl","fl","clr":return reportOperationInProgress;case "armon":return armStarting;case "armtr":return !(armOn && armOk) || armRunning;case "armcancel":return armCancelling;case "armoff","armchk","armclt":return armRunning;case "armbrewgo":return !armOn || armRunning;case "armbrewpick","armbrewprim":return armRunning;case "gmon","gmoff":return gameModeBusy;case "hybcopy","hybimport","hyboff","expapply","boston","bostoff","bostrm","ryzon","ryzstat","ryzoff","autologinoff":return busy || downloading;case "cfgpick":return configPickerBusy;default:return false }
     }
     func buttonTitle(_ id: String, _ fallback: String) -> String {
         if id == "go" {
@@ -862,7 +913,13 @@ final class NativeModel: ObservableObject {
         case "armcancel":armCancelling=true;armMsg = L10n.ui("正在取消…", "Cancelling…");armTask("cancel")
         case "uw":picks=[:];excluded=[];watching=true;perform("usbStart")
         case "uwr":texts["uerr"]="";perform("usbStop");perform("usbWrite",["sel":picks])
+        case "clr":
+            guard !reportOperationInProgress else { return }
+            clearingReports = true
+            texts["slr"] = L10n.ui("正在清除旧报告…", "Clearing old reports…")
+            perform("clearReports")
         case "sl", "fl":
+            guard !reportOperationInProgress else { return }
             collecting = true
             texts["slr"] = id == "fl"
                 ? L10n.ui("正在记录 20 秒显示状态，随后发送…", "Recording display activity for 20 seconds before sending…")

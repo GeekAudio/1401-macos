@@ -37,7 +37,7 @@ extension App {
             nativeBusy: native.busy,
             downloading: native.downloading,
             driverUpdating: native.driverUpdating,
-            collecting: native.collecting,
+            collecting: native.reportOperationInProgress,
             mappingGPU: native.mappingGPU,
             checkingEFI: native.checkingEFI,
             mountingEFI: native.mountingEFI,

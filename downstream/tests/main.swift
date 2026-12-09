@@ -223,6 +223,42 @@ let commandsBeforeBusy = gpuCommands.count
 gpuModel.press("csoff")
 check(gpuModel.disabled("csoff") && gpuCommands.count == commandsBeforeBusy, "code-signing changes wait for existing work")
 
+let reportModel = NativeModel()
+var reportCommands: [String] = []
+reportModel.action = { reportCommands.append($0["act"] as? String ?? "") }
+reportModel.press("clr")
+check(reportCommands == ["clearReports"] && reportModel.disabled("sl"),
+      "clear uses the original confirmation path and blocks concurrent report collection")
+reportModel.press("sl")
+check(reportCommands == ["clearReports"], "clear protects the report queue from overlapping sends")
+reportModel.receive("reportsCleared", ["ok": false, "why": "Nothing was cleared."])
+check(!reportModel.disabled("clr") && reportModel.text("slr").contains("未清除"), "cancel restores the report controls")
+reportModel.press("clr")
+reportModel.receive("reportsCleared", ["ok": true, "local": 2, "server": -1])
+check(!reportModel.reportOperationInProgress && reportModel.text("slr").contains("2") &&
+      reportModel.text("slr").contains("无法连接"), "a local clear and a server failure are reported independently")
+reportModel.receive("reportsCleared", ["ok": true, "local": 1, "server": 3])
+check(reportModel.text("slr").contains("3"), "server clear reports its own count")
+
+let liveModel = NativeModel()
+liveModel.receive("run", ["state": "start", "mode": "remove"])
+liveModel.receive("live", ["NOTE sample"])
+liveModel.receive("livestat", ["secs": 65, "quiet": 31])
+check(liveModel.logOutput == "NOTE sample\n" && liveModel.text("runstat").contains("1 分 5 秒") &&
+      liveModel.text("runstat").contains("31 秒"), "installation logs expose elapsed and quiet time while running")
+liveModel.receive("lines", ["Capture detail"])
+liveModel.receive("liveclear", true)
+liveModel.receive("live", ["late timer line"])
+liveModel.receive("lines", ["Complete log"])
+check(liveModel.logOutput == "Capture detail\nComplete log\n" && liveModel.text("runstat").isEmpty,
+      "the final log replaces the live copy without dropping separate diagnostics or accepting late timer lines")
+
+gpuModel.machine["gpus"] = [["name": "GeForce GTX 780", "vendor": "10DE", "gpukit": "kepler"]]
+gpuModel.machine["gpukitsOn"] = []
+gpuModel.machine["metal"] = ["NVIDIA GeForce GTX 780"]
+check(!gpuModel.visible("gpukitcard"), "existing vendor Metal suppresses a second GPU kit")
+gpuModel.machine["gpukitsOn"] = ["kepler"]
+check(gpuModel.visible("gpukitcard") && !gpuModel.visible("gkbanner"), "a kit already installed by 1401 remains manageable")
 testAutomaticUpdates()
 testUpdateClient()
 print("Native installation gates, release channel, Ed25519 authenticity and task progress: \(passed) checks passed")

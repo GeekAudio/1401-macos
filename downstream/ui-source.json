@@ -259,6 +259,12 @@
               "children": []
             },
             {
+              "kind": "status",
+              "id": "runstat",
+              "text": "",
+              "children": []
+            },
+            {
               "kind": "text",
               "id": "",
               "text": "t022",
@@ -1935,13 +1941,19 @@
                   "id": "fl",
                   "text": "t175",
                   "children": []
+                },
+                {
+                  "kind": "button",
+                  "id": "clr",
+                  "text": "t176",
+                  "children": []
                 }
               ]
             },
             {
               "kind": "text",
               "id": "",
-              "text": "t176",
+              "text": "t177",
               "children": []
             },
             {
@@ -1960,13 +1972,13 @@
             {
               "kind": "subtitle",
               "id": "",
-              "text": "t177",
+              "text": "t178",
               "children": []
             },
             {
               "kind": "text",
               "id": "",
-              "text": "t178",
+              "text": "t179",
               "children": []
             },
             {
@@ -1983,25 +1995,25 @@
                 {
                   "kind": "button",
                   "id": "mk",
-                  "text": "t179",
-                  "children": []
-                },
-                {
-                  "kind": "button",
-                  "id": "up",
                   "text": "t180",
                   "children": []
                 },
                 {
                   "kind": "button",
-                  "id": "cf",
+                  "id": "up",
                   "text": "t181",
                   "children": []
                 },
                 {
                   "kind": "button",
-                  "id": "cr",
+                  "id": "cf",
                   "text": "t182",
+                  "children": []
+                },
+                {
+                  "kind": "button",
+                  "id": "cr",
+                  "text": "t183",
                   "children": []
                 }
               ]
@@ -2016,13 +2028,13 @@
             {
               "kind": "subtitle",
               "id": "",
-              "text": "t183",
+              "text": "t184",
               "children": []
             },
             {
               "kind": "text",
               "id": "",
-              "text": "t184",
+              "text": "t185",
               "children": []
             },
             {
@@ -2033,13 +2045,13 @@
                 {
                   "kind": "button",
                   "id": "od",
-                  "text": "t185",
+                  "text": "t186",
                   "children": []
                 },
                 {
                   "kind": "button",
                   "id": "dr",
-                  "text": "t186",
+                  "text": "t187",
                   "children": []
                 }
               ]
@@ -2047,7 +2059,7 @@
             {
               "kind": "text",
               "id": "",
-              "text": "t187",
+              "text": "t188",
               "children": []
             },
             {
@@ -2067,7 +2079,7 @@
         {
           "kind": "legal",
           "id": "",
-          "text": "t188",
+          "text": "t189",
           "children": []
         }
       ]
@@ -2249,19 +2261,20 @@
     "t173": "If the driver could not translate a shader, up to 24 of those shaders (at most 4 MB, from the apps you ran) are attached so the failure can be reproduced. They are sent only when you press the button. To stop the driver keeping them, create the empty file /Library/GPUBundles/nvmtl/no-failed-air.",
     "t174": "Send logs to NullMoth",
     "t175": "Record the flicker",
-    "t176": "Record the flicker: press it while the screen flickers. 1401 records 20 seconds of how the driver puts frames on the display and sends it with your logs.",
-    "t177": "Crash report",
-    "t178": "If the driver ever crashes this Mac, 1401 asks at the next login whether to make a report. It is a text file on your Desktop with your hardware and what failed, with your name, your Mac's name, serial numbers, addresses and file paths taken out. **1401 never sends it by itself.**",
-    "t179": "Make a report",
-    "t180": "Open the upload page",
-    "t181": "Buy me a coffee",
-    "t182": "Credits",
-    "t183": "Optional diagnostics",
-    "t184": "Capture is unavailable in this version. Send logs still collects hardware, kernel and panic evidence. No security settings have changed.",
-    "t185": "Check optional diagnostics",
-    "t186": "Import saved receipt",
-    "t187": "Checking availability starts no trace. A saved receipt needs its own session upload permission and a separate Send logs confirmation.",
-    "t188": "\u00a9 2026 NullMoth Systems. NullMoth and the moth logo are trademarks of NullMoth Systems."
+    "t176": "Clear old reports",
+    "t177": "Record the flicker: press it while the screen flickers. 1401 records 20 seconds of how the driver puts frames on the display and sends it with your logs.",
+    "t178": "Crash report",
+    "t179": "If the driver ever crashes this Mac, 1401 asks at the next login whether to make a report. It is a text file on your Desktop with your hardware and what failed, with your name, your Mac's name, serial numbers, addresses and file paths taken out. **1401 never sends it by itself.**",
+    "t180": "Make a report",
+    "t181": "Open the upload page",
+    "t182": "Buy me a coffee",
+    "t183": "Credits",
+    "t184": "Optional diagnostics",
+    "t185": "Capture is unavailable in this version. Send logs still collects hardware, kernel and panic evidence. No security settings have changed.",
+    "t186": "Check optional diagnostics",
+    "t187": "Import saved receipt",
+    "t188": "Checking availability starts no trace. A saved receipt needs its own session upload permission and a separate Send logs confirmation.",
+    "t189": "\u00a9 2026 NullMoth Systems. NullMoth and the moth logo are trademarks of NullMoth Systems."
   },
-  "script_sha256": "db941c06be57a8120bb862dba7745f5998d5fc2b730cefb1cb0ee08d1c76eb0d"
+  "script_sha256": "cbe889afb7b9c49442348d3ea2e72bae511b1dd7de6b98d0b44c29bd8c7403f5"
 }
